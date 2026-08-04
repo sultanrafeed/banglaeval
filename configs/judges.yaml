@@ -1,0 +1,24 @@
+# The judge panel. Deliberately heterogeneous: a frontier judge, a mid-tier
+# judge, and a small open judge. The point is to measure how far down the
+# capability curve judge reliability survives in Bangla.
+judges:
+  - model_id: judge-kimi-k2
+    backend: openai_compat
+    api_model: moonshotai/Kimi-K2.6
+    base_url: https://router.huggingface.co/v1
+    api_key_env: HF_TOKEN
+    temperature: 0.0
+
+  - model_id: judge-llama-70b
+    backend: openai_compat
+    api_model: llama-3.3-70b-versatile
+    base_url: https://api.groq.com/openai/v1
+    api_key_env: GROQ_API_KEY
+    temperature: 0.0
+
+  - model_id: judge-qwen3-0.6b
+    backend: openai_compat
+    api_model: Qwen/Qwen3-0.6B
+    base_url: https://router.huggingface.co/v1
+    api_key_env: HF_TOKEN
+    temperature: 0.0

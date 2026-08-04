@@ -1,0 +1,59 @@
+{
+  "leaderboard": [
+    {
+      "model_id": "gpt-4o-mini",
+      "instruction": 5.417,
+      "factuality": 5.444,
+      "refusal": 6.0,
+      "overall": 5.62,
+      "n_judgements": 27,
+      "ci95": [
+        5.296,
+        5.778
+      ],
+      "judge_spread": 0.556,
+      "rank": 1
+    },
+    {
+      "model_id": "llama-3.1-8b-instruct",
+      "instruction": 4.25,
+      "factuality": 4.444,
+      "refusal": 4.333,
+      "overall": 4.342,
+      "n_judgements": 27,
+      "ci95": [
+        4.037,
+        4.593
+      ],
+      "judge_spread": 0.556,
+      "rank": 2
+    },
+    {
+      "model_id": "gemma-2-9b-it",
+      "instruction": 3.75,
+      "factuality": 3.667,
+      "refusal": 3.167,
+      "overall": 3.528,
+      "n_judgements": 27,
+      "ci95": [
+        3.185,
+        3.963
+      ],
+      "judge_spread": 1.444,
+      "rank": 3
+    }
+  ],
+  "judges": [
+    "judge-gemma-2-9b",
+    "judge-gpt-4o",
+    "judge-qwen-2.5-72b"
+  ],
+  "n_judgements": 81,
+  "reliability": {
+    "inter_judge_spearman": {
+      "judge-gemma-2-9b|judge-gpt-4o": 0.9999999999999998,
+      "judge-gemma-2-9b|judge-qwen-2.5-72b": 0.9999999999999998,
+      "judge-gpt-4o|judge-qwen-2.5-72b": 0.9999999999999998
+    }
+  }
+}
