@@ -1,5 +1,5 @@
-from pathlib import Path
 import os
+from pathlib import Path
 
 p = Path(".env")
 print("cwd:", Path.cwd())
@@ -10,6 +10,7 @@ if p.exists():
             print("   line:", repr(line[:20]))
 
 from dotenv import load_dotenv
+
 load_dotenv()
 for name in ("GROQ_API_KEY", "HF_TOKEN"):
     v = os.environ.get(name)

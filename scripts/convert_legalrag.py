@@ -106,8 +106,7 @@ def convert(xlsx: str, out: str) -> None:
             "// Converted from the LegalRAG (IJCNN 2025) evaluation set.\n"
             "// Missing prompt_en glosses and the entire refusal track - see CONTRIBUTING.md.\n"
         )
-        for row in rows:
-            fh.write(json.dumps(row, ensure_ascii=False) + "\n")
+        fh.writelines(json.dumps(row, ensure_ascii=False) + "\n" for row in rows)
 
     print(f"wrote {len(rows)} items -> {out}\n")
     for tag, n in sorted(stats.items(), key=lambda kv: -kv[1]):

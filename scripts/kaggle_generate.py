@@ -42,13 +42,13 @@ try:
     from kaggle_secrets import UserSecretsClient
 
     os.environ["HF_TOKEN"] = UserSecretsClient().get_secret("HF_TOKEN")
-except Exception:
+except ImportError:
     print("no Kaggle secret found; only ungated models will load")
 
 # --------------------------------------------------------------------------
 # 3. generate
 # --------------------------------------------------------------------------
-from banglaeval.generate import run_generation  # noqa: E402
+from banglaeval.generate import run_generation
 
 # One model per session. A 7-9B model in 4-bit fits comfortably on a single T4;
 # do not try to queue four models into one 9-hour window.
