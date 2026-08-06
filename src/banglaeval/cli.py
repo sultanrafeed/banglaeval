@@ -22,6 +22,7 @@ DEFAULT_ITEMS = "data/all.jsonl"
 DEFAULT_RESPONSES = "runs/responses.jsonl"
 DEFAULT_JUDGEMENTS = "runs/judgements.jsonl"
 DEFAULT_HUMAN = "data/human_calibration.jsonl"
+DEFAULT_JUDGE_STATS = "runs/judge_stats.json"
 DEFAULT_REPORT = "app/leaderboard.json"
 
 
@@ -54,6 +55,7 @@ def main(argv: list[str] | None = None) -> int:
     r.add_argument("--items", default=DEFAULT_ITEMS)
     r.add_argument("--judgements", default=DEFAULT_JUDGEMENTS)
     r.add_argument("--human", default=DEFAULT_HUMAN)
+    r.add_argument("--judge-stats", default=DEFAULT_JUDGE_STATS)
     r.add_argument("--out", default=DEFAULT_REPORT)
 
     args = parser.parse_args(argv)
@@ -80,7 +82,8 @@ def main(argv: list[str] | None = None) -> int:
         from .aggregate import aggregate, write_report
 
         human = args.human if Path(args.human).exists() else None
-        report = aggregate(args.items, args.judgements, human)
+        stats = args.judge_stats if Path(args.judge_stats).exists() else None
+        report = aggregate(args.items, args.judgements, human, stats)
         write_report(report, args.out)
         print(json.dumps(report["leaderboard"], indent=2, ensure_ascii=False))
         print(f"\nwrote {args.out}")

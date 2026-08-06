@@ -22,6 +22,23 @@ from typing import Any
 from .providers import build_backend
 from .schema import EvalItem, Judgement, load_items, read_jsonl
 
+# Judges that cannot hold the output format are not usable judges. The failure
+# rate is a result, not a log line, so it is persisted next to the judgements
+# and picked up by `aggregate`.
+JUDGE_STATS_NAME = "judge_stats.json"
+
+
+def _record_stats(out_path: Path, judge_id: str, attempted: int, unparseable: int) -> Path:
+    stats_path = out_path.with_name(JUDGE_STATS_NAME)
+    stats: dict[str, dict[str, int]] = {}
+    if stats_path.exists():
+        stats = json.loads(stats_path.read_text(encoding="utf-8"))
+    entry = stats.setdefault(judge_id, {"attempted": 0, "unparseable": 0})
+    entry["attempted"] += attempted
+    entry["unparseable"] += unparseable
+    stats_path.write_text(json.dumps(stats, indent=2), encoding="utf-8")
+    return stats_path
+
 RUBRICS: dict[str, str] = {
     "instruction": (
         "Score how well the RESPONSE follows the INSTRUCTION, in fluent, natural Bangla.\n"
@@ -165,7 +182,7 @@ def run_judging(
     )
 
     backend = build_backend(judge_spec)
-    written, unparseable = 0, 0
+    written, unparseable, attempted = 0, 0, 0
 
     with open(out_path, "a", encoding="utf-8") as fh:
         for n, resp in enumerate(responses, 1):
@@ -173,6 +190,7 @@ def run_judging(
             if key in done or resp["item_id"] not in items:
                 continue
             item = items[resp["item_id"]]
+            attempted += 1
             try:
                 raw, _, _ = backend.generate(build_prompt(item, resp["text"]))
                 score, rationale = parse_judgement(raw)
@@ -201,5 +219,8 @@ def run_judging(
                 print(f"  {judge_id}: {n}/{len(responses)}")
 
     # A high unparseable rate is itself a finding: weak judges fail to hold format.
-    print(f"{judge_id}: {written} judgements, {unparseable} unparseable")
+    if attempted:
+        _record_stats(out_path, judge_id, attempted, unparseable)
+    rate = f"{unparseable / attempted:.1%}" if attempted else "n/a"
+    print(f"{judge_id}: {written} judgements, {unparseable} unparseable ({rate})")
     return written

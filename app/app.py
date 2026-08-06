@@ -83,6 +83,28 @@ def leaderboard_frame(report: dict) -> pd.DataFrame:
     )
 
 
+def format_frame(report: dict) -> pd.DataFrame:
+    """Judges that cannot hold the output format are not usable judges."""
+    comp = report.get("reliability", {}).get("judge_format_compliance")
+    if not comp:
+        return pd.DataFrame({"note": ["no judge run statistics recorded yet"]})
+    return pd.DataFrame(
+        [
+            {
+                "Judge": jid,
+                "Attempted": v.get("attempted"),
+                "Unparseable": v.get("unparseable"),
+                "Parse failure rate": (
+                    f"{v['parse_failure_rate']:.1%}"
+                    if v.get("parse_failure_rate") is not None
+                    else "n/a"
+                ),
+            }
+            for jid, v in comp.items()
+        ]
+    )
+
+
 def reliability_frames(report: dict) -> tuple[pd.DataFrame, pd.DataFrame]:
     rel = report.get("reliability", {})
     inter = pd.DataFrame(
@@ -91,6 +113,12 @@ def reliability_frames(report: dict) -> tuple[pd.DataFrame, pd.DataFrame]:
             for k, v in rel.get("inter_judge_spearman", {}).items()
         ]
     ) or pd.DataFrame({"note": ["not enough models for pairwise agreement"]})
+
+    offsets = rel.get("mean_absolute_offset", {})
+    if not inter.empty and "note" not in inter.columns and offsets:
+        inter["Mean abs. offset"] = [
+            offsets.get(k) for k in rel.get("inter_judge_spearman", {})
+        ]
 
     vs_human = rel.get("judge_vs_human_spearman")
     human = (
@@ -115,8 +143,15 @@ def build() -> gr.Blocks:
         with gr.Tab("Judge reliability"):
             gr.Markdown("#### Inter-judge rank agreement")
             gr.Dataframe(inter, interactive=False)
+            gr.Markdown(
+                "*Rank correlation and absolute offset answer different questions. Judges "
+                "can rank models identically while differing by more than a point on the "
+                "same response.*"
+            )
             gr.Markdown("#### Judge agreement with human annotators")
             gr.Dataframe(human, interactive=False)
+            gr.Markdown("#### Judge format compliance")
+            gr.Dataframe(format_frame(report), interactive=False)
         with gr.Tab("Method"):
             gr.Markdown(METHOD)
     return demo
