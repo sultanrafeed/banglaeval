@@ -7,9 +7,10 @@ test suite run on any machine, including CI runners without ML libraries.
 from __future__ import annotations
 
 import json
-from dataclasses import dataclass, asdict, field
+from collections.abc import Iterator
+from dataclasses import asdict, dataclass, field
 from pathlib import Path
-from typing import Any, Iterator, Literal
+from typing import Any, Literal
 
 Track = Literal["instruction", "factuality", "refusal"]
 
